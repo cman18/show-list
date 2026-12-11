@@ -1,7 +1,23 @@
 {
   "ok": true,
-  "syncedAt": "2026-11-24T04:48:28.733Z",
+  "syncedAt": "2026-12-11T21:06:33.463Z",
   "titles": [
+    {
+      "id": "notion:43362c75-e5b2-8144-ba7c-f9d6836a01a9",
+      "title": "The Night House",
+      "type": "Movie",
+      "year": 2021,
+      "serviceHint": "",
+      "status": "Want to Watch",
+      "notes": "",
+      "availability": "needs_review",
+      "matchStatus": "needs_review",
+      "checkedAt": "",
+      "sourceUrl": "",
+      "firstReleaseDate": "",
+      "nextReleaseDate": "",
+      "lastReleaseDate": ""
+    },
     {
       "id": "notion:e2dcbf45-4109-48d7-a023-d274c4df5c46",
       "title": "Tuner",
