@@ -1,13 +1,13 @@
 # Show List data synchronization
 
-Notion is the official source of truth for the Show List. The private Notion database is queried by a scheduled GitHub Actions workflow, which publishes a small public JSON snapshot to the GitHub Pages branch. The website loads that snapshot when opened, refreshes it every 60 seconds while open, and keeps the last known good copy in browser storage if the snapshot is unavailable.
+Notion is the official source of truth for the Show List. The private Notion database is queried by a scheduled GitHub Actions workflow, which publishes a small public JSON snapshot to the GitHub Pages branch. The website loads the snapshot directly from the public gh-pages branch (GitHub raw content), refreshes it every 60 seconds while open, and keeps the last known good copy in browser storage if the snapshot is unavailable.
 
 ## Data flow
 
 1. Add, edit, or archive a title in the private Notion **Show List** database.
 2. GitHub Actions runs `.github/workflows/notion-watchlist-sync.yml` every five minutes and queries the Notion data source.
 3. The workflow writes only the fields used by the public site to `gh-pages/watchlist.json`. It commits when content changes or a periodic successful-check heartbeat is due.
-4. The site fetches `watchlist.json` without browser caching. The feed contains matched artwork, with the embedded catalog as a fallback.
+4. The site fetches the public branch's `watchlist.json` without browser caching, with the deployed Pages copy and last-known-good browser cache as fallbacks. The feed contains matched artwork, with the embedded catalog as a fallback.
 
 The feed contains website-facing title, type, year, status, service, notes, release dates, availability, and provider fields. It does not expose the Notion API token or provide write access. The Notion database itself stays private.
 
@@ -34,7 +34,7 @@ The workflow is scheduled every five minutes, but GitHub may run it much later, 
 - The browser uses the last known good snapshot from local storage when a fetch fails. If none is cached, it falls back to the embedded catalog and labels the status **Saved copy**.
 - A failed Notion query or empty database never replaces the published snapshot.
 - If the page shows **Saved copy**, check the latest run under **GitHub → Actions → Sync Notion Show List**. Common causes are a missing `NOTION_API_TOKEN`, an integration not connected to the database, or missing read-content access.
-- The version badge at the top right links to the Pages deployment history. Routine Notion edits do not require source commits or manual website builds.
+- The version badge at the top right links to the Pages deployment history. Routine Notion edits do not require source commits or manual website builds. The client reads the public branch directly because GitHub does not rebuild branch-based Pages for commits made with its workflow token. Changes to the browser client itself require a Pages release.
 - Google Sheets remains an optional backup during the transition. It is no longer read by the website sync.
 
 ## Manual synchronization
