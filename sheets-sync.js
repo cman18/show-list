@@ -145,6 +145,52 @@
     });
   }
 
+  function mountMobileFilters() {
+    const filters = document.querySelector(".filters");
+    const search = filters?.querySelector(".search");
+    const input = search?.querySelector("input");
+    const selectors = filters ? [...filters.querySelectorAll(".filter-select")] : [];
+    if (!input || !selectors.length) return;
+
+    let toggle = filters.querySelector(".mobile-filter-toggle");
+    if (!toggle) {
+      toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "mobile-filter-toggle";
+      const ids = selectors.map((selector, index) => {
+        if (!selector.id) selector.id = "mobile-filter-option-" + index;
+        return selector.id;
+      });
+      toggle.setAttribute("aria-controls", ids.join(" "));
+      const setExpanded = expanded => {
+        filters.dataset.filtersExpanded = String(expanded);
+        toggle.setAttribute("aria-expanded", String(expanded));
+      };
+      setExpanded(false);
+      toggle.addEventListener("click", () => setExpanded(filters.dataset.filtersExpanded !== "true"));
+      const openOnMobile = () => {
+        if (window.matchMedia("(max-width: 650px)").matches) setExpanded(true);
+      };
+      input.addEventListener("focus", openOnMobile);
+      input.addEventListener("click", openOnMobile);
+      filters.addEventListener("keydown", event => {
+        if (event.key === "Escape" && filters.dataset.filtersExpanded === "true" &&
+            window.matchMedia("(max-width: 650px)").matches &&
+            !selectors.some(selector => selector.getAttribute("aria-expanded") === "true")) {
+          event.preventDefault();
+          setExpanded(false);
+          toggle.focus();
+        }
+      });
+      search.after(toggle);
+    }
+    // Selections remain active even when hidden. Make that visible to the user.
+    const defaults = ["Movies & shows", "All services", "Any availability"];
+    const active = selectors.filter((selector, index) => selector.textContent.trim() !== defaults[index]).length;
+    const label = active ? "Filters (" + active + ")" : "Filters";
+    if (toggle.textContent !== label) toggle.textContent = label;
+  }
+
   function styleAndMountControls() {
     if (!document.getElementById("notion-sync-style")) {
       const style = document.createElement("style");
@@ -170,13 +216,30 @@
         #notion-add-title:hover { background:#d6f5bb; }
         #notion-add-title:focus-visible { outline:2px solid #fff; outline-offset:3px; }
         .topbar:has(#notion-add-title) .version-tracker { margin-left:0; }
-        @media (max-width:600px) {
+        .mobile-filter-toggle { display:none; }
+        @media (max-width:650px) {
           #notion-add-title { padding:7px 9px; font-size:12px; }
-          .topbar:has(#notion-add-title) { flex-wrap:wrap; }
+          .topbar:has(#notion-add-title) { flex-wrap:wrap; height:auto; min-height:68px; padding-block:10px; gap:8px 12px; }
+          .filters:has(.mobile-filter-toggle) { gap:8px; }
+          .filters:has(.mobile-filter-toggle) > .search { flex:1 1 0; min-width:0; padding:0 10px; gap:8px; }
+          .filters:has(.mobile-filter-toggle) > .search svg { flex-shrink:0; }
+          .mobile-filter-toggle {
+            display:inline-flex; align-items:center; justify-content:center; gap:5px;
+            min-height:46px; flex:0 0 auto; padding:0 11px;
+            background:#1a2023; border:1px solid #3b4447; border-radius:7px;
+            color:#d9dfdd; font:inherit; font-size:13px; white-space:nowrap; cursor:pointer;
+          }
+          .mobile-filter-toggle::after { content:""; width:6px; height:6px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg) translateY(-2px); }
+          .mobile-filter-toggle[aria-expanded="true"]::after { transform:rotate(225deg) translateY(-2px); }
+          .mobile-filter-toggle[aria-expanded="true"] { border-color:#c4ed9e; color:#c4ed9e; }
+          .mobile-filter-toggle:focus-visible { outline:2px solid #c4ed9e; outline-offset:2px; }
+          .filters[data-filters-expanded="false"] > .filter-select { display:none !important; }
         }
       `;
       document.head.appendChild(style);
     }
+
+    mountMobileFilters();
 
     const header = document.querySelector(".topbar");
     if (header && !header.querySelector("#notion-add-title")) {
