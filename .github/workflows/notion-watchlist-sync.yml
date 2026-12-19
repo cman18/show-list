@@ -8,8 +8,13 @@ on:
     paths:
       - ".github/workflows/notion-watchlist-sync.yml"
       - "scripts/sync-notion-watchlist.mjs"
+      - "scripts/watchlist-artwork.mjs"
+      - "scripts/watchlist-artwork.test.mjs"
+      - "data/catalog.json"
+      - "data/poster-seeds.json"
+      - "public/sheets-sync.js"
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "3-58/5 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -22,6 +27,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - name: Check out source code
         uses: actions/checkout@v4
@@ -43,21 +49,28 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Test ordering and artwork
+        run: node --test source/scripts/watchlist-artwork.test.mjs
+
       - name: Fetch Notion and build public snapshot
         run: node source/scripts/sync-notion-watchlist.mjs
         env:
           NOTION_API_TOKEN: ${{ secrets.NOTION_API_TOKEN }}
           NOTION_DATA_SOURCE_ID: "42262c75-e5b2-817d-b8c6-000b53eab5b9"
           OUTPUT_PATH: gh-pages/watchlist.json
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TMDB_API_TOKEN: ${{ secrets.TMDB_API_TOKEN }}
+          TMDB_READ_ACCESS_TOKEN: ${{ secrets.TMDB_READ_ACCESS_TOKEN }}
 
-      - name: Publish only when the list changes
+      - name: Publish feed and client when changed
         run: |
+          cp source/public/sheets-sync.js gh-pages/sheets-sync.js
           git -C gh-pages config user.name "github-actions[bot]"
           git -C gh-pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git -C gh-pages diff --quiet -- watchlist.json; then
-            echo "Watchlist is unchanged; no commit or Pages update needed."
+          if git -C gh-pages diff --quiet -- watchlist.json sheets-sync.js; then
+            echo "Feed and client unchanged; no Pages update needed."
           else
-            git -C gh-pages add watchlist.json
-            git -C gh-pages commit -m "Sync public watchlist from Notion"
+            git -C gh-pages add watchlist.json sheets-sync.js
+            git -C gh-pages commit -m "Sync Notion watchlist and artwork"
             git -C gh-pages push origin gh-pages
           fi

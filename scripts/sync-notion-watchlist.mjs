@@ -1,5 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
+import { enrichEntries, sortEntries } from "./watchlist-artwork.mjs";
+import { setTimeout as delay } from "node:timers/promises";
 
 const API_VERSION = "2026-03-11";
 const TOKEN = process.env.NOTION_API_TOKEN;
@@ -15,10 +17,13 @@ async function queryAllPages() {
   let startCursor;
 
   do {
-    const response = await fetch(
+    let response;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      response = await fetch(
       `https://api.notion.com/v1/data_sources/${encodeURIComponent(DATA_SOURCE_ID)}/query`,
       {
         method: "POST",
+        signal: AbortSignal.timeout(15000),
         headers: {
           Authorization: `Bearer ${TOKEN}`,
           "Notion-Version": API_VERSION,
@@ -31,13 +36,14 @@ async function queryAllPages() {
       },
     );
 
-    if (!response.ok) {
-      const detail = await response.text();
-      throw new Error(`Notion query failed (${response.status}): ${detail}`);
+      if (response.ok || (response.status !== 429 && response.status < 500)) break;
+      await delay(1000 * (attempt + 1));
     }
+    if (!response.ok) throw new Error(`Notion query failed (${response.status})`);
 
     const payload = await response.json();
-    pages.push(...(payload.results || []));
+    if (!Array.isArray(payload.results) || (payload.has_more && !payload.next_cursor)) throw new Error("Invalid Notion pagination response");
+    pages.push(...payload.results);
     startCursor = payload.has_more ? payload.next_cursor : undefined;
   } while (startCursor);
 
@@ -116,6 +122,7 @@ function normalizePage(page) {
     lastReleaseDate: dateProperty(p.last_episode_date),
     position: typeof position === "number" ? position : null,
     createdAt: page.created_time || "",
+    tmdbId: textProperty(p.tmdb_id),
   };
 
   const providers = makeProviders(p);
@@ -124,20 +131,13 @@ function normalizePage(page) {
   return result;
 }
 
-function sortEntries(entries) {
-  return entries.sort((a, b) => {
-    if (a.position == null && b.position != null) return -1;
-    if (a.position != null && b.position == null) return 1;
-    if (a.position != null && b.position != null && a.position !== b.position) {
-      return a.position - b.position;
-    }
-    return String(b.createdAt).localeCompare(String(a.createdAt));
-  });
+function publicTitle(entry) {
+  const { position, createdAt, tmdbId, ...publicFields } = entry;
+  return { ...publicFields, addedAt: createdAt };
 }
 
-function publicTitle(entry) {
-  const { position, createdAt, ...publicFields } = entry;
-  return publicFields;
+async function readJSON(url, fallback) {
+  try { return JSON.parse(await readFile(url, "utf8")); } catch { return fallback; }
 }
 
 const pages = await queryAllPages();
@@ -157,8 +157,7 @@ for (const page of pages) {
   entries.push(entry);
 }
 
-const titles = sortEntries(entries).map(publicTitle);
-if (titles.length === 0) {
+if (entries.length === 0) {
   throw new Error("Notion returned no titles; refusing to replace the website snapshot with an empty list.");
 }
 
@@ -169,6 +168,14 @@ try {
   // First sync creates the file.
 }
 
+const catalog = await readJSON(new URL("../data/catalog.json", import.meta.url), []);
+const seeds = await readJSON(new URL("../data/poster-seeds.json", import.meta.url), []);
+const titles = (await enrichEntries(sortEntries(entries), {
+  catalog, seeds, previous: previous?.titles || [],
+  tmdbToken: process.env.TMDB_READ_ACCESS_TOKEN || process.env.TMDB_API_TOKEN || "",
+  tmdbKey: process.env.TMDB_API_KEY || "",
+})).map(publicTitle);
+
 const unchanged =
   previous?.ok === true &&
   JSON.stringify(previous.titles) === JSON.stringify(titles);
@@ -176,12 +183,16 @@ const unchanged =
 const output = {
   ok: true,
   syncedAt: unchanged && previous.syncedAt ? previous.syncedAt : new Date().toISOString(),
+  // Publish a successful-check heartbeat at least hourly, or on any change.
+  lastCheckedAt: unchanged && Date.now() - Date.parse(previous?.lastCheckedAt || "") < 3600000
+    ? previous.lastCheckedAt : new Date().toISOString(),
   titles,
 };
 
 await mkdir(dirname(OUTPUT_PATH), { recursive: true });
 await writeFile(OUTPUT_PATH, JSON.stringify(output, null, 2) + "\n", "utf8");
 
+console.log(`Poster coverage: ${titles.filter(t => t.poster).length}/${titles.length}; ${titles.filter(t => !t.poster).length} need artwork review.`);
 console.log(
   unchanged
     ? `No list changes; retained existing snapshot (${titles.length} titles).`

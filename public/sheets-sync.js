@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const CACHE_KEY = "showlist.lastKnownGood.v2";
+  const CACHE_KEY = "showlist.lastKnownGood.v3";
   const FEED_URL = new URL("/show-list/watchlist.json", window.location.origin);
   const FORCE_SYNC_URL = "https://github.com/cman18/show-list/actions/workflows/notion-watchlist-sync.yml";
 
@@ -20,6 +20,8 @@
     return null;
   }
 
+  const canonicalId = id => String(id || "").replace(/^notion:/, "");
+
   function stableKey(title) {
     return [title.title, title.type, title.year]
       .map(value => String(value || "").trim().toLowerCase())
@@ -28,7 +30,7 @@
 
   function normalizeTitles(titles) {
     const snapshot = getSnapshot();
-    const byId = new Map(snapshot.map(title => [String(title.id), title]));
+    const byId = new Map(snapshot.map(title => [canonicalId(title.id), title]));
     const byName = new Map(snapshot.map(title => [stableKey(title), title]));
     const seen = new Set();
 
@@ -36,13 +38,15 @@
       .filter(item => item && typeof item.title === "string" && item.title.trim())
       .map(item => {
         const id = String(item.id || "legacy:" + stableKey(item));
-        const existing = byId.get(id) || byName.get(stableKey(item)) || {};
+        const old = byId.get(canonicalId(id));
+        const compatible = old && String(old.title).trim().toLowerCase() === item.title.trim().toLowerCase() && (!item.type || !old.type || item.type === old.type) && (!item.year || !old.year || String(item.year) === String(old.year));
+        const existing = (compatible ? old : null) || byName.get(stableKey(item)) || {};
         const merged = {
           ...existing,
           ...item,
           id,
           title: item.title.trim(),
-          poster: item.poster || existing.poster || null,
+          poster: Object.hasOwn(item, "poster") ? item.poster : (existing.poster || null),
           overview: item.overview || existing.overview || "",
           genres: Array.isArray(item.genres) && item.genres.length
             ? item.genres
@@ -91,15 +95,17 @@
       }
 
       const titles = normalizeTitles(payload.titles);
-      const state = { titles, syncedAt: payload.syncedAt || "" };
-      localStorage.setItem(CACHE_KEY, JSON.stringify(state));
-      const formatted = formatTime(state.syncedAt);
-      announce(formatted ? "Synchronized · " + formatted : "Synchronized", true);
+      const state = { titles, syncedAt: payload.syncedAt || "", lastCheckedAt: payload.lastCheckedAt || "" };
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(state)); } catch { /* storage may be blocked */ }
+      const lastCheck = state.lastCheckedAt || state.syncedAt;
+      const formatted = formatTime(lastCheck);
+      const fresh = Date.now() - new Date(lastCheck).getTime() < 2 * 60 * 60 * 1000;
+      announce(formatted ? (fresh ? "Notion checked · " : "Notion sync delayed · ") + formatted : "Notion snapshot loaded", fresh);
       return titles;
     } catch {
       const lastGood = cachedState();
       const titles = lastGood?.titles || getSnapshot();
-      const formatted = formatTime(lastGood?.syncedAt);
+      const formatted = formatTime(lastGood?.lastCheckedAt || lastGood?.syncedAt);
       announce(
         formatted ? "Saved copy · last sync " + formatted : "Saved copy · sync unavailable",
         false,
@@ -122,6 +128,7 @@
       const style = document.createElement("style");
       style.id = "notion-sync-style";
       style.textContent = `
+        .poster-button[data-poster-unavailable="true"]::after { content:"Poster unavailable"; position:absolute; inset:0; display:grid; place-items:center; color:#a9b3b5; font-size:13px; background:#1c2421; pointer-events:none; }
         .notion-sync-controls { display:inline-flex; align-items:center; gap:10px; flex-wrap:wrap; }
         #notion-sync-status[data-live="true"] { color:#c4ed9e; }
         #notion-sync-status[data-live="false"] { color:#a9b3b5; }
@@ -135,6 +142,14 @@
       document.head.appendChild(style);
     }
 
+    const main = document.querySelector("main");
+    if (main && !document.getElementById("poster-credits")) {
+      const credits = document.createElement("p");
+      credits.id = "poster-credits";
+      credits.className = "fine-print";
+      credits.innerHTML = 'Artwork and metadata: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a> and <a href="https://www.tvmaze.com/" target="_blank" rel="noopener">TVmaze</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.';
+      main.appendChild(credits);
+    }
     const results = document.querySelector(".results-line");
     const oldIndicator = results && results.querySelector(".refresh-list");
     if (!results || !oldIndicator || oldIndicator.classList.contains("notion-sync-controls")) return;
@@ -161,11 +176,33 @@
     }
   }
 
+  // An unavailable image must never leave a broken-image icon on a card.
+  document.addEventListener("error", event => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement) || !img.closest(".poster-button, .detail-top")) return;
+    img.style.visibility = "hidden";
+    if (img.closest(".poster-button")) {
+      const button = img.closest(".poster-button");
+      button.dataset.posterUnavailable = "true";
+    }
+  }, true);
+
+  document.addEventListener("load", event => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement) || !img.closest(".poster-button, .detail-top")) return;
+    img.style.visibility = "";
+    const button = img.closest(".poster-button");
+    if (button) delete button.dataset.posterUnavailable;
+  }, true);
+
   window.__showlistSync = syncNow;
   window.__showlistForceSync = forceSync;
   const observer = new MutationObserver(styleAndMountControls);
   observer.observe(document.documentElement, { childList: true, subtree: true });
   styleAndMountControls();
+
+  if (document.readyState === "complete") forceSync();
+  else window.addEventListener("load", forceSync, { once: true });
 
   window.setInterval(() => {
     forceSync();

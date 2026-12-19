@@ -1,5 +1,5 @@
 export type Provider={provider_id:number;provider_name:string;access_type:string};
-export type Title={id:string;title:string;serviceHint:string;type:string;year:string|number;status:string;notes:string;availability:string;matchStatus:string;checkedAt:string;sourceUrl:string;poster:string|null;overview:string;genres:string[];providers:Provider[];downloadableHint?:string;firstReleaseDate?:string;nextReleaseDate?:string;lastReleaseDate?:string};
+export type Title={addedAt?:string;id:string;title:string;serviceHint:string;type:string;year:string|number;status:string;notes:string;availability:string;matchStatus:string;checkedAt:string;sourceUrl:string;poster:string|null;overview:string;genres:string[];providers:Provider[];downloadableHint?:string;firstReleaseDate?:string;nextReleaseDate?:string;lastReleaseDate?:string};
 
 export function offlineSources(title:Title){
  const names=title.providers.filter(p=>['flatrate','free','ads'].includes(p.access_type)).map(p=>Number(p.provider_id)===350?'Apple TV':[8,1796].includes(Number(p.provider_id))?'Netflix':'');
@@ -17,5 +17,5 @@ export function releaseCue(title:Title,today:string){
  if(elapsed<=0&&elapsed>=-30)return {rank:1,date:recent,label:title.type==='Series'&&title.firstReleaseDate!==recent?'New episode':'Just released'};
  return {rank:2,date:'',label:''};
 }
-export function sortByRelease(rows:Title[],today:string){return rows.map((title,index)=>({title,index,cue:releaseCue(title,today)})).sort((a,b)=>a.cue.rank-b.cue.rank||(a.cue.rank===0?a.cue.date.localeCompare(b.cue.date):a.cue.rank===1?b.cue.date.localeCompare(a.cue.date):0)||a.index-b.index).map(x=>x.title)}
+export function sortByAdded(rows:Title[]){return rows.map((title,index)=>({title,index})).sort((a,b)=>(Date.parse(b.title.addedAt||"")||0)-(Date.parse(a.title.addedAt||"")||0)||a.index-b.index).map(x=>x.title)}
 export function displayDate(date:string){const [y,m,d]=date.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}
