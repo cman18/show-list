@@ -54,3 +54,7 @@ Artwork now travels with the feed. Existing catalog and prior feed artwork are m
 The job has bounded network timeouts, retries for Notion throttling/server errors, a lookup budget, and automated ordering/artwork tests. The schedule runs at an offset from the hour, although GitHub's hosted cron is best-effort and can be delayed. The browser shows the timestamp of the last published successful poll (updated at least hourly or when data changes), and warns when it is stale. Use **Force sync** to open the workflow and run it manually. **Refresh** checks the published snapshots only, using the newest valid copy.
 
 When posters cannot be matched or a remote image fails, a placeholder remains. The workflow reports poster coverage in its logs. To resolve an ambiguous legacy record, update its Type/Year or verified TMDB ID in Notion; do not edit the public feed by hand.
+
+## Mobile search
+
+At phone widths (650px and below), the search field remains visible and the three filters start collapsed. Tapping the search field or **Filters** reveals them; tapping **Filters** again hides them without changing any selections. The button counts active filters, and desktop retains the original expanded controls.

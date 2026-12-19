@@ -13,6 +13,7 @@ on:
       - "data/catalog.json"
       - "data/poster-seeds.json"
       - "public/sheets-sync.js"
+      - "scripts/mobile-filters.test.cjs"
   schedule:
     - cron: "3-58/5 * * * *"
   workflow_dispatch:
@@ -49,8 +50,10 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Test ordering and artwork
-        run: node --test source/scripts/watchlist-artwork.test.mjs
+      - name: Test ordering, artwork, and mobile filters
+        run: |
+          node --test source/scripts/watchlist-artwork.test.mjs
+          node source/scripts/mobile-filters.test.cjs
 
       - name: Fetch Notion and build public snapshot
         run: node source/scripts/sync-notion-watchlist.mjs
