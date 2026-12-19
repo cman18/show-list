@@ -1,11 +1,110 @@
 [
-  {"title":"Battlestar Galactica","type":"Series","year":2004,"poster":"https://m.media-amazon.com/images/M/MV5BNmMzYzdmNWMtM2ZmMi00Y2E2LWI5ZTMtYWJlNmJiMDgyYWRiXkEyXkFqcGc%40._V1_FMjpg_UX1000_.jpg","posterSource":"IMDb","posterSourceUrl":"https://www.imdb.com/title/tt0407362/"},
-  {"title":"Altered Carbon","type":"Series","year":2018,"poster":"https://assets.gadgets360cdn.com/pricee/assets/product/202204/Altered-Carbon-poster_1649170746.jpg","posterSource":"Gadgets 360","posterSourceUrl":"https://www.gadgets360.com/entertainment/altered-carbon-season-1-web-series-107311"},
-  {"title":"The Night House","type":"Movie","year":2021,"poster":"https://imgix.hoyts.com.au/mx/posters/au/the-night-house-d60b7a4c.jpg","posterSource":"HOYTS","posterSourceUrl":"https://www.hoyts.com.au/movies/the-night-house"},
-  {"title":"Tuner","type":"Movie","year":2026,"poster":"https://s3.amazonaws.com/nightjarprod/content/uploads/sites/122/2026/04/09132554/BB_Tuner_KeyartResize_FB_X_1080x1600_R2A_Alt.jpg","posterSource":"a/perture cinema","posterSourceUrl":"https://aperturecinema.com/movies/tuner/"},
-  {"id":"bd6c7d51-3a40-4c72-8635-044dda3477ff","title":"Lucky","type":"Series","year":2026,"poster":"https://image.tmdb.org/t/p/w500/xsrkiXg8EuNNtbPtbmvCxg95gK7.jpg","posterSource":"TMDB"},
-  {"id":"cea8425d-de2c-4bb6-bc4b-96d07587ab2e","title":"Animals","type":"Movie","year":2026,"poster":"https://image.tmdb.org/t/p/w500/iISM36voS1E8gX9BM0DVK0kgi3E.jpg","posterSource":"TMDB"},
-  {"id":"25a7ef33-77d0-43cc-9ccc-a11e9c70fcd5","title":"Harley and the Davidsons","type":"Series","year":2016,"poster":"https://image.tmdb.org/t/p/w500/oGO6qvzxkDw7azTTbu7Qlucnjwe.jpg","posterSource":"TMDB"},
-  {"id":"adbefa0e-a93d-42ad-a0c9-a3de787be8a5","title":"Man of War","type":"Movie","year":2026,"poster":"https://image.tmdb.org/t/p/w500/vt0RqHlqfUzeiBEVQvp43yY2076.jpg","posterSource":"TMDB","posterStatus":"needs_review"},
-  {"id":"c7667a8c-101e-4170-8451-287c6bd57225","title":"Proximity","type":"Movie","year":2020,"poster":"https://image.tmdb.org/t/p/w500/nto7dx8vmqESDU484huGoSt4o48.jpg","posterSource":"TMDB","posterStatus":"needs_review"}
+  {
+    "title": "Battlestar Galactica",
+    "type": "Series",
+    "year": 2004,
+    "poster": "https://m.media-amazon.com/images/M/MV5BNmMzYzdmNWMtM2ZmMi00Y2E2LWI5ZTMtYWJlNmJiMDgyYWRiXkEyXkFqcGc%40._V1_FMjpg_UX1000_.jpg",
+    "posterSource": "IMDb",
+    "posterSourceUrl": "https://www.imdb.com/title/tt0407362/"
+  },
+  {
+    "title": "Altered Carbon",
+    "type": "Series",
+    "year": 2018,
+    "poster": "https://assets.gadgets360cdn.com/pricee/assets/product/202204/Altered-Carbon-poster_1649170746.jpg",
+    "posterSource": "Gadgets 360",
+    "posterSourceUrl": "https://www.gadgets360.com/entertainment/altered-carbon-season-1-web-series-107311"
+  },
+  {
+    "title": "The Night House",
+    "type": "Movie",
+    "year": 2021,
+    "poster": "https://imgix.hoyts.com.au/mx/posters/au/the-night-house-d60b7a4c.jpg",
+    "posterSource": "HOYTS",
+    "posterSourceUrl": "https://www.hoyts.com.au/movies/the-night-house"
+  },
+  {
+    "title": "Tuner",
+    "type": "Movie",
+    "year": 2026,
+    "poster": "https://s3.amazonaws.com/nightjarprod/content/uploads/sites/122/2026/04/09132554/BB_Tuner_KeyartResize_FB_X_1080x1600_R2A_Alt.jpg",
+    "posterSource": "a/perture cinema",
+    "posterSourceUrl": "https://aperturecinema.com/movies/tuner/"
+  },
+  {
+    "id": "bd6c7d51-3a40-4c72-8635-044dda3477ff",
+    "title": "Lucky",
+    "type": "Series",
+    "year": 2026,
+    "poster": "https://image.tmdb.org/t/p/w500/xsrkiXg8EuNNtbPtbmvCxg95gK7.jpg",
+    "posterSource": "TMDB"
+  },
+  {
+    "id": "cea8425d-de2c-4bb6-bc4b-96d07587ab2e",
+    "title": "Animals",
+    "type": "Movie",
+    "year": 2026,
+    "poster": "https://image.tmdb.org/t/p/w500/iISM36voS1E8gX9BM0DVK0kgi3E.jpg",
+    "posterSource": "TMDB"
+  },
+  {
+    "id": "25a7ef33-77d0-43cc-9ccc-a11e9c70fcd5",
+    "title": "Harley and the Davidsons",
+    "type": "Series",
+    "year": 2016,
+    "poster": "https://image.tmdb.org/t/p/w500/oGO6qvzxkDw7azTTbu7Qlucnjwe.jpg",
+    "posterSource": "TMDB"
+  },
+  {
+    "id": "adbefa0e-a93d-42ad-a0c9-a3de787be8a5",
+    "title": "Man of War",
+    "type": "Movie",
+    "year": 2026,
+    "poster": "https://image.tmdb.org/t/p/w500/vt0RqHlqfUzeiBEVQvp43yY2076.jpg",
+    "posterSource": "TMDB",
+    "posterStatus": "needs_review"
+  },
+  {
+    "id": "c7667a8c-101e-4170-8451-287c6bd57225",
+    "title": "Proximity",
+    "type": "Movie",
+    "year": 2020,
+    "poster": "https://image.tmdb.org/t/p/w500/nto7dx8vmqESDU484huGoSt4o48.jpg",
+    "posterSource": "TMDB",
+    "posterStatus": "needs_review"
+  },
+  {
+    "id": "9c935eaf-a291-49b4-963c-90798c2e14d3",
+    "title": "Legends",
+    "type": "Series",
+    "year": 2026,
+    "poster": "https://www.flickeringmyth.com/wp-content/uploads/2026/04/en_gb_legends_main_main_key_art_vertical_27x40_rgb_predate_1.jpg",
+    "posterSource": "Netflix key art via Flickering Myth",
+    "posterSourceUrl": "https://www.flickeringmyth.com/go-undercover-with-the-trailer-for-netflix-crime-thriller-series-legends/",
+    "posterStatus": "needs_review"
+  },
+  {
+    "id": "3451611e-a37c-4db8-b8ea-08cce4ca2dc1",
+    "title": "Auxin's",
+    "poster": "https://m.media-amazon.com/images/M/MV5BOTAxMjE5ZjMtZWUwZi00NTJjLWFmODMtNjg1M2QyZjU2M2Q5XkEyXkFqcGc%40._V1_.jpg",
+    "posterSource": "IMDb (Succubus 2024, suggested by the original note)",
+    "posterSourceUrl": "https://www.imdb.com/title/tt13358878/",
+    "posterStatus": "needs_review"
+  },
+  {
+    "id": "abd41021-8330-4344-aeab-5a725d0de3a4",
+    "title": "Lord of the Rings",
+    "poster": "https://cdng.europosters.eu/pod_public/1300/286200.jpg",
+    "posterSource": "Europosters (motion picture trilogy, representative franchise artwork)",
+    "posterSourceUrl": "https://www.europosters.de/poster/the-lord-of-the-rings-trilogy-v199848",
+    "posterStatus": "needs_review"
+  },
+  {
+    "id": "5bc37122-ce01-425d-92e6-42cb9f1773a5",
+    "title": "Star Trek",
+    "poster": "https://wwwimage-us.pplusstatic.com/base/files/seo/startrek_thematic_social_1200x627_1.jpg",
+    "posterSource": "Paramount+ (representative franchise artwork)",
+    "posterSourceUrl": "https://www.paramountplus.com/collections/star-trek/",
+    "posterStatus": "needs_review"
+  }
 ]
