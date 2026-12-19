@@ -7,6 +7,7 @@
   const FEED_URL = "https://raw.githubusercontent.com/cman18/show-list/gh-pages/watchlist.json";
   const PAGES_FEED_URL = new URL("/show-list/watchlist.json", window.location.origin);
   const FORCE_SYNC_URL = "https://github.com/cman18/show-list/actions/workflows/notion-watchlist-sync.yml";
+  const RELEASE_HISTORY_URL = "https://github.com/cman18/show-list/commits/gh-pages";
   // Existing private Notion Quick add view; authentication and permissions stay in Notion.
   const NOTION_ADD_URL = "https://app.notion.com/p/42262c75e5b2812e95b8e6c688125734?v=42262c75e5b2818e816c000cff30ac47";
 
@@ -191,21 +192,102 @@
     if (toggle.textContent !== label) toggle.textContent = label;
   }
 
+  function mountSyncMenu() {
+    const header = document.querySelector(".topbar");
+    const badge = header?.querySelector("#version-tracker");
+    if (!badge || header.querySelector("#watchlist-sync-panel")) return;
+    const panel = document.createElement("div");
+    panel.id = "watchlist-sync-panel";
+    panel.hidden = true;
+    panel.setAttribute("role", "region");
+    panel.setAttribute("aria-label", "Watchlist sync");
+    panel.innerHTML =
+      '<span id="notion-sync-status" role="status" aria-live="polite">Saved copy</span>' +
+      '<div class="sync-menu-actions">' +
+        '<button id="notion-sync-refresh" type="button">Refresh</button>' +
+        '<a id="notion-sync-force" href="' + FORCE_SYNC_URL + '" target="_blank" rel="noopener noreferrer">Force sync</a>' +
+      '</div>' +
+      '<a id="version-history-link" href="' + RELEASE_HISTORY_URL + '" target="_blank" rel="noopener noreferrer">Release history</a>';
+
+    badge.setAttribute("aria-controls", panel.id);
+    badge.setAttribute("aria-expanded", "false");
+    // Older cached HTML used a link rather than a native button.
+    if (badge.tagName === "A") {
+      badge.setAttribute("role", "button");
+      badge.addEventListener("keydown", event => {
+        if (event.key === " ") { event.preventDefault(); badge.click(); }
+      });
+    }
+    const setOpen = (open, returnFocus = false) => {
+      panel.hidden = !open;
+      badge.setAttribute("aria-expanded", String(open));
+      if (returnFocus) badge.focus();
+    };
+    badge.addEventListener("click", event => {
+      event.preventDefault();
+      setOpen(panel.hidden);
+    });
+    // Close the overlay when tapping anywhere else, or pressing Escape.
+    document.addEventListener("pointerdown", event => {
+      if (!panel.hidden && !panel.contains(event.target) && !badge.contains(event.target)) setOpen(false);
+    });
+    document.addEventListener("keydown", event => {
+      if (!panel.hidden && event.key === "Escape") { event.preventDefault(); setOpen(false, true); }
+    });
+    header.appendChild(panel);
+
+    const refresh = panel.querySelector("#notion-sync-refresh");
+    refresh.addEventListener("click", () => {
+      refresh.disabled = true;
+      refresh.textContent = "Refreshing…";
+      forceSync().finally(() => {
+        refresh.disabled = false;
+        refresh.textContent = "Refresh";
+      });
+    });
+    if (window.__showlistSyncStatus) {
+      announce(window.__showlistSyncStatus.text, window.__showlistSyncStatus.live);
+    }
+  }
+
   function styleAndMountControls() {
     if (!document.getElementById("notion-sync-style")) {
       const style = document.createElement("style");
       style.id = "notion-sync-style";
       style.textContent = `
         .poster-button[data-poster-unavailable="true"]::after { content:"Poster unavailable"; position:absolute; inset:0; display:grid; place-items:center; color:#a9b3b5; font-size:13px; background:#1c2421; pointer-events:none; }
-        .notion-sync-controls { display:inline-flex; align-items:center; gap:10px; flex-wrap:wrap; }
+        .results-line { display:none !important; }
+        .watch-tabs [data-slot="tabs-trigger"] > span, .load-more > span { display:none !important; }
+        .poster-grid, .empty { margin-top:20px; }
+        .topbar { position:relative; }
+        #version-tracker { cursor:pointer; gap:5px; }
+        #version-tracker[aria-expanded]::after {
+          content:""; width:6px; height:6px; border-right:1.5px solid currentColor;
+          border-bottom:1.5px solid currentColor; transform:rotate(45deg) translateY(-2px);
+        }
+        #version-tracker[aria-expanded="true"]::after { transform:rotate(225deg) translateY(-2px); }
+        #version-tracker[aria-expanded="true"] { border-color:#c4ed9e; }
+        #watchlist-sync-panel[hidden] { display:none !important; }
+        #watchlist-sync-panel {
+          position:absolute; top:calc(100% + 6px); right:5%; z-index:40;
+          box-sizing:border-box; width:min(310px,calc(100vw - 24px)); padding:14px;
+          display:grid; gap:10px; border:1px solid #46534c; border-radius:10px;
+          background:#1a2325; box-shadow:0 12px 30px #0008; color:#edf1ee;
+          font:inherit; font-size:13px;
+        }
+        #notion-sync-status { display:block; line-height:1.4; }
         #notion-sync-status[data-live="true"] { color:#c4ed9e; }
         #notion-sync-status[data-live="false"] { color:#a9b3b5; }
+        .sync-menu-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
         #notion-sync-refresh, #notion-sync-force {
-          border:0; background:transparent; color:#d9dfdd; cursor:pointer;
-          font:inherit; text-decoration:underline; text-underline-offset:3px; padding:0;
+          display:flex; justify-content:center; align-items:center; min-height:42px;
+          border:1px solid #46534c; border-radius:6px; background:#242e2f;
+          color:#d9dfdd; cursor:pointer; font:inherit; text-decoration:none; padding:6px 10px;
         }
-        #notion-sync-refresh:hover, #notion-sync-force:hover { color:#c4ed9e; }
+        #notion-sync-refresh:hover, #notion-sync-force:hover { color:#c4ed9e; border-color:#c4ed9e; }
         #notion-sync-refresh:disabled { opacity:.6; cursor:wait; }
+        #version-history-link { display:inline-flex; align-items:center; justify-content:flex-start; min-height:32px; color:#b9c6c4; text-decoration:underline; text-underline-offset:3px; }
+        #watchlist-sync-panel :is(a,button):focus-visible { outline:2px solid #c4ed9e; outline-offset:2px; }
         #notion-add-title {
           display:inline-flex; align-items:center; justify-content:center;
           margin-left:auto; padding:8px 14px; border:1px solid #c4ed9e;
@@ -219,7 +301,17 @@
         .mobile-filter-toggle { display:none; }
         @media (max-width:650px) {
           #notion-add-title { padding:7px 9px; font-size:12px; }
-          .topbar:has(#notion-add-title) { flex-wrap:wrap; height:auto; min-height:68px; padding-block:10px; gap:8px 12px; }
+          .topbar:has(#notion-add-title) { flex-wrap:wrap; height:auto; min-height:56px; padding:8px 14px; gap:6px 8px; }
+          .topbar .brand { font-size:18px; gap:5px; white-space:nowrap; }
+          .topbar .brand svg { width:18px; height:18px; flex-shrink:0; }
+          #version-tracker { padding:6px 8px; font-size:11px; }
+          #watchlist-sync-panel { right:12px; }
+          main { padding:14px 14px 0; }
+          .intro:not(:has(button,a)) { display:none; }
+          .collection-nav { margin-bottom:12px; }
+          .watch-tabs { height:42px; gap:clamp(12px,4vw,22px); }
+          .watch-tabs [data-slot="tabs-trigger"] { height:42px; padding-bottom:10px; }
+          .poster-grid, .empty { margin-top:14px; }
           .filters:has(.mobile-filter-toggle) { gap:8px; }
           .filters:has(.mobile-filter-toggle) > .search { flex:1 1 0; min-width:0; padding:0 10px; gap:8px; }
           .filters:has(.mobile-filter-toggle) > .search svg { flex-shrink:0; }
@@ -263,30 +355,7 @@
       credits.innerHTML = 'Additional TV artwork and metadata: <a href="https://www.tvmaze.com/" target="_blank" rel="noopener">TVmaze</a>.';
       main.appendChild(credits);
     }
-    const results = document.querySelector(".results-line");
-    const oldIndicator = results && results.querySelector(".refresh-list");
-    if (!results || !oldIndicator || oldIndicator.classList.contains("notion-sync-controls")) return;
-
-    const controls = document.createElement("span");
-    controls.className = "refresh-list notion-sync-controls";
-    controls.innerHTML =
-      '<span id="notion-sync-status" role="status" aria-live="polite">Saved copy</span>' +
-      '<button id="notion-sync-refresh" type="button">Refresh</button>' +
-      '<a id="notion-sync-force" href="' + FORCE_SYNC_URL + '" target="_blank" rel="noopener noreferrer">Force sync</a>';
-
-    oldIndicator.replaceWith(controls);
-    document.getElementById("notion-sync-refresh").addEventListener("click", event => {
-      const button = event.currentTarget;
-      button.disabled = true;
-      button.textContent = "Refreshing…";
-      forceSync().finally(() => {
-        button.disabled = false;
-        button.textContent = "Refresh";
-      });
-    });
-    if (window.__showlistSyncStatus) {
-      announce(window.__showlistSyncStatus.text, window.__showlistSyncStatus.live);
-    }
+    mountSyncMenu();
   }
 
   // An unavailable image must never leave a broken-image icon on a card.

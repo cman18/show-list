@@ -25,3 +25,61 @@ mobile=false;input.fire('focus');assert.equal(filter.dataset.filtersExpanded,'fa
 assert.match(js,/@media \(max-width:650px\)\s*\{[\s\S]*?\.filters\[data-filters-expanded="false"\] > \.filter-select \{ display:none !important; \}/);
 assert.match(js,/\.mobile-filter-toggle \{ display:none; \}/);
 console.log('PASS: mobile search focus/tap, collapse/reopen, filters retained and counted, keyboard escape, desktop focus unaffected, CSS breakpoint, no duplicate listeners');
+
+(async () => {
+  const panel = {
+    ...events(), attrs: {}, hidden: true, id: "",
+    setAttribute(k,v){this.attrs[k]=v},
+    contains(node){return node===this || node===refresh},
+    querySelector(){return refresh}
+  };
+  const refresh={...events(), disabled:false, textContent:"Refresh"};
+  const badge={
+    ...events(), tagName:"BUTTON", attrs:{},
+    setAttribute(k,v){this.attrs[k]=v},
+    contains(node){return node===this},
+    focus(){this.focused=true}
+  };
+  let attached=false, syncCalls=0;
+  const header={
+    querySelector(q){return q==="#version-tracker"?badge:attached?panel:null},
+    appendChild(el){assert.equal(el,panel);attached=true}
+  };
+  const menuDocument={
+    ...events(),
+    querySelector(){return header},
+    createElement(){return panel}
+  };
+  const status=[];
+  const menuContext={
+    document:menuDocument,
+    window:{__showlistSyncStatus:{text:"Notion checked · Dec 19, 7:15 AM",live:true}},
+    FORCE_SYNC_URL:"https://github.com/cman18/show-list/actions/workflows/notion-watchlist-sync.yml",
+    RELEASE_HISTORY_URL:"https://github.com/cman18/show-list/commits/gh-pages",
+    forceSync:async()=>{syncCalls++},
+    announce:(text,live)=>status.push({text,live})
+  };
+  vm.createContext(menuContext);
+  vm.runInContext(source,menuContext);
+  menuContext.mountSyncMenu();
+  assert(attached);
+  assert.equal(panel.hidden,true);
+  assert.equal(badge.attrs["aria-expanded"],"false");
+  assert.equal(badge.attrs["aria-controls"],"watchlist-sync-panel");
+  assert.equal(status[0].live,true);
+  for(const label of ["Refresh","Force sync","Release history"]) assert(panel.innerHTML.includes(label));
+  const click={preventDefault(){this.prevented=true}};
+  badge.fire("click",click);assert(click.prevented);assert(!panel.hidden);
+  assert.equal(badge.attrs["aria-expanded"],"true");
+  refresh.fire("click");assert(refresh.disabled);await new Promise(setImmediate);assert.equal(syncCalls,1);assert(!refresh.disabled);assert(!panel.hidden);
+  menuDocument.fire("pointerdown",{target:refresh});assert(!panel.hidden);
+  menuDocument.fire("pointerdown",{target:{}});assert(panel.hidden);
+  badge.fire("click",click);assert(!panel.hidden);
+  const escape={key:"Escape",preventDefault(){this.prevented=true}};
+  menuDocument.fire("keydown",escape);assert(escape.prevented);assert(panel.hidden);assert(badge.focused);
+  badge.fire("click",click);badge.fire("click",click);assert(panel.hidden);
+  menuContext.mountSyncMenu();assert.equal(badge.listeners.click.length,1);
+  assert.match(js,/\.results-line \{ display:none !important; \}/);
+  assert.match(js,/#watchlist-sync-panel\[hidden\] \{ display:none !important; \}/);
+  console.log("PASS: version sync menu hidden by default, opens/closes, refresh stays accessible, outside tap/Escape close, no duplicate listeners");
+})().catch(error=>{console.error(error);process.exitCode=1});
