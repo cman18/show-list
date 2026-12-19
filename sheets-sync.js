@@ -8,8 +8,8 @@
   const PAGES_FEED_URL = new URL("/show-list/watchlist.json", window.location.origin);
   const FORCE_SYNC_URL = "https://github.com/cman18/show-list/actions/workflows/notion-watchlist-sync.yml";
   const RELEASE_HISTORY_URL = "https://github.com/cman18/show-list/commits/gh-pages";
-  // Existing private Notion Quick add view; authentication and permissions stay in Notion.
-  const NOTION_ADD_URL = "https://app.notion.com/p/42262c75e5b2812e95b8e6c688125734?v=42262c75e5b2818e816c000cff30ac47";
+  // Private Notion form response URL (not its database editor); permissions stay in Notion.
+  const NOTION_ADD_URL = "https://app.notion.com/p/coffeemanm/42262c75e5b281f68689cd8857ef6101?pvs=106";
 
   function getSnapshot() {
     return Array.isArray(window.__showlistInitial) ? window.__showlistInitial : [];
@@ -340,8 +340,8 @@
       add.href = NOTION_ADD_URL;
       add.target = "_blank";
       add.rel = "noopener noreferrer";
-      add.title = "Open your private Notion Quick add view (Notion sign-in required)";
-      add.setAttribute("aria-label", "Add title in Notion (opens in a new tab)");
+      add.title = "Add a movie or show using your private Notion form (sign-in required)";
+      add.setAttribute("aria-label", "Add a movie or show in Notion (opens in a new tab)");
       add.textContent = "+ Add title";
       const version = header.querySelector("#version-tracker");
       header.insertBefore(add, version);
