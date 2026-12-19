@@ -3,10 +3,12 @@
 
   const CACHE_KEY = "showlist.lastKnownGood.v3";
   // GitHub Pages does not rebuild when the Actions GITHUB_TOKEN pushes its branch.
-  // The public branch is authoritative; the deployed Pages copy is an offline fallback.
+  // Either public copy can be temporarily stale; use the newest valid snapshot.
   const FEED_URL = "https://raw.githubusercontent.com/cman18/show-list/gh-pages/watchlist.json";
   const PAGES_FEED_URL = new URL("/show-list/watchlist.json", window.location.origin);
   const FORCE_SYNC_URL = "https://github.com/cman18/show-list/actions/workflows/notion-watchlist-sync.yml";
+  // Existing private Notion Quick add view; authentication and permissions stay in Notion.
+  const NOTION_ADD_URL = "https://app.notion.com/p/42262c75e5b2812e95b8e6c688125734?v=42262c75e5b2818e816c000cff30ac47";
 
   function getSnapshot() {
     return Array.isArray(window.__showlistInitial) ? window.__showlistInitial : [];
@@ -96,16 +98,22 @@
     return payload;
   }
 
+  function compareFreshness(a, b) {
+    const time = value => Date.parse(value || "") || 0;
+    return time(a.lastCheckedAt || a.syncedAt) - time(b.lastCheckedAt || b.syncedAt)
+      || time(a.syncedAt) - time(b.syncedAt);
+  }
+
   async function syncNow() {
     try {
-      let payload;
-      try { payload = await loadFeed(FEED_URL); }
-      catch {
-        payload = await loadFeed(PAGES_FEED_URL);
-        const cached = cachedState();
-        if (cached && Date.parse(cached.lastCheckedAt || cached.syncedAt || "") > Date.parse(payload.lastCheckedAt || payload.syncedAt || "")) {
-          throw new Error("Deployed snapshot is older than saved branch data.");
-        }
+      const results = await Promise.allSettled([loadFeed(FEED_URL), loadFeed(PAGES_FEED_URL)]);
+      const available = results.filter(result => result.status === "fulfilled").map(result => result.value);
+      if (!available.length) throw new Error("No valid Notion snapshot.");
+      const payload = available.reduce((newest, candidate) =>
+        compareFreshness(candidate, newest) > 0 ? candidate : newest);
+      const cached = cachedState();
+      if (cached && compareFreshness(cached, payload) > 0) {
+        throw new Error("Published snapshots are older than the saved copy.");
       }
 
       const titles = normalizeTitles(payload.titles);
@@ -152,8 +160,36 @@
         }
         #notion-sync-refresh:hover, #notion-sync-force:hover { color:#c4ed9e; }
         #notion-sync-refresh:disabled { opacity:.6; cursor:wait; }
+        #notion-add-title {
+          display:inline-flex; align-items:center; justify-content:center;
+          margin-left:auto; padding:8px 14px; border:1px solid #c4ed9e;
+          border-radius:8px; background:#c4ed9e; color:#18241a;
+          font:inherit; font-size:13px; font-weight:700; line-height:1.25;
+          text-decoration:none; white-space:nowrap;
+        }
+        #notion-add-title:hover { background:#d6f5bb; }
+        #notion-add-title:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+        .topbar:has(#notion-add-title) .version-tracker { margin-left:0; }
+        @media (max-width:600px) {
+          #notion-add-title { padding:7px 9px; font-size:12px; }
+          .topbar:has(#notion-add-title) { flex-wrap:wrap; }
+        }
       `;
       document.head.appendChild(style);
+    }
+
+    const header = document.querySelector(".topbar");
+    if (header && !header.querySelector("#notion-add-title")) {
+      const add = document.createElement("a");
+      add.id = "notion-add-title";
+      add.href = NOTION_ADD_URL;
+      add.target = "_blank";
+      add.rel = "noopener noreferrer";
+      add.title = "Open your private Notion Quick add view (Notion sign-in required)";
+      add.setAttribute("aria-label", "Add title in Notion (opens in a new tab)");
+      add.textContent = "+ Add title";
+      const version = header.querySelector("#version-tracker");
+      header.insertBefore(add, version);
     }
 
     const main = document.querySelector("main");
