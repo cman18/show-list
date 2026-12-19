@@ -37,22 +37,20 @@
   </head>
   <body>
     <div id="root"></div>
-    <script src="/show-list/sheets-sync.js?v=2026.12.19.3"></script>
+    <script src="/show-list/sheets-sync.js?v=2026.12.19.4"></script>
     <script>
       (() => {
-        const fallbackVersion = "2026.12.19.3";
+        const fallbackVersion = "2026.12.19.4";
         const mount = () => {
           const header = document.querySelector(".topbar");
           if (!header || document.getElementById("version-tracker")) return Boolean(header);
-          const badge = document.createElement("a");
+          const badge = document.createElement("button");
           badge.id = "version-tracker";
           badge.className = "version-tracker";
-          badge.href = "https://github.com/cman18/show-list/commits/gh-pages";
-          badge.target = "_blank";
-          badge.rel = "noopener noreferrer";
+          badge.type = "button";
           badge.textContent = "v" + fallbackVersion;
-          badge.title = "Show List deployment version " + fallbackVersion + " · release history";
-          badge.setAttribute("aria-label", "Show List deployment version " + fallbackVersion + ". Open release history.");
+          badge.title = "Show List deployment version " + fallbackVersion + " · sync and release information";
+          badge.setAttribute("aria-label", "Show List deployment version " + fallbackVersion + ". Open sync and release information.");
           header.appendChild(badge);
           fetch("./version.json?refresh=" + Date.now(), { cache: "no-store" })
             .then(response => response.ok ? response.json() : null)
@@ -63,8 +61,8 @@
                 ? new Date(data.releasedAt + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
                 : "";
               badge.textContent = label;
-              badge.title = "Show List deployment " + label + (date ? " · published " + date : "") + " · click for release history";
-              badge.setAttribute("aria-label", "Show List deployment " + label + (date ? ", published " + date : "") + ". Open release history.");
+              badge.title = "Show List deployment " + label + (date ? " · published " + date : "") + " · click for sync and release information";
+              badge.setAttribute("aria-label", "Show List deployment " + label + (date ? ", published " + date : "") + ". Open sync and release information.");
             })
             .catch(() => {});
           return true;
