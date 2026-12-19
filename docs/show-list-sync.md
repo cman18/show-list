@@ -1,13 +1,13 @@
 # Show List data synchronization
 
-Notion is the official source of truth for the Show List. The private Notion database is queried by a scheduled GitHub Actions workflow, which publishes a small public JSON snapshot to the GitHub Pages branch. The website loads the snapshot directly from the public gh-pages branch (GitHub raw content), refreshes it every 60 seconds while open, and keeps the last known good copy in browser storage if the snapshot is unavailable.
+Notion is the official source of truth for the Show List. The private Notion database is queried by a scheduled GitHub Actions workflow, which publishes a small public JSON snapshot to the GitHub Pages branch. The website checks both the public gh-pages branch (GitHub raw content) and deployed Pages snapshot, uses the newest valid copy, refreshes every 60 seconds while open, and keeps the last known good copy in browser storage if the snapshots are unavailable or older.
 
 ## Data flow
 
 1. Add, edit, or archive a title in the private Notion **Show List** database.
 2. GitHub Actions runs `.github/workflows/notion-watchlist-sync.yml` every five minutes and queries the Notion data source.
 3. The workflow writes only the fields used by the public site to `gh-pages/watchlist.json`. It commits when content changes or a periodic successful-check heartbeat is due.
-4. The site fetches the public branch's `watchlist.json` without browser caching, with the deployed Pages copy and last-known-good browser cache as fallbacks. The feed contains matched artwork, with the embedded catalog as a fallback.
+4. The site fetches both public `watchlist.json` copies without browser caching, compares successful-check and sync timestamps, and never replaces the last-known-good browser cache with an older snapshot. The feed contains matched artwork, with the embedded catalog as a fallback.
 
 The feed contains website-facing title, type, year, status, service, notes, release dates, availability, and provider fields. It does not expose the Notion API token or provide write access. The Notion database itself stays private.
 
@@ -25,9 +25,9 @@ If the Notion integration is not shared with the database, the workflow will fai
 
 ## Updating the list
 
-You can add, change, or remove titles directly in the Notion database, or ask ChatGPT to make the change through its connected Notion integration. New rows appear first by their Notion creation timestamp; legacy imported rows retain their original Position ordering. Duplicate title/type/year entries are ignored. Blank statuses are shown as **Want to Watch** on the website.
+Use **+ Add title** in the website header to open the existing private Notion **Quick add form** view in a new tab. Sign in to Notion if prompted and open the form preview to submit a title. The existing form asks only for the title; complete Type and Year in the Notion database so artwork matching can work. The website does not accept Notion credentials or change Notion sharing permissions. You can also add, change, or remove titles directly in the Notion database, or ask ChatGPT to make the change through its connected Notion integration. New rows appear first by their Notion creation timestamp; legacy imported rows retain their original Position ordering. Duplicate title/type/year entries are ignored. Blank statuses are shown as **Want to Watch** on the website.
 
-The workflow is scheduled every five minutes, but GitHub may run it much later, plus Pages processing time. An open page checks for a newly published snapshot once a minute. The **Refresh** button reloads the current public snapshot; **Force sync** opens the GitHub Actions workflow page, where an authorized repository user can select **Run workflow**. This trigger is authenticated by GitHub and does not expose any credential on the public site.
+The workflow is scheduled every five minutes, but GitHub may run it much later, plus Pages processing time. An open page checks for a newly published snapshot once a minute. The **Refresh** button checks both public snapshots and uses the newest; **Force sync** opens the GitHub Actions workflow page, where an authorized repository user can select **Run workflow**. This trigger is authenticated by GitHub and does not expose any credential on the public site.
 
 ## Failure recovery and troubleshooting
 
@@ -51,6 +51,6 @@ The published feed now sorts additions by Notion's immutable page creation times
 
 Artwork now travels with the feed. Existing catalog and prior feed artwork are matched by stable record ID and compatible title/type/year, rather than requiring a new website build. A small seed file restores previously deployed posters and provides verified images for the most recent titles. For new eligible titles, the sync can use TMDB's official API by configuring a repository Actions secret named `TMDB_READ_ACCESS_TOKEN` (or `TMDB_API_KEY` / `TMDB_API_TOKEN`). TV shows can also use the public TVmaze API without a key. Matching requires a unique title/type/year match; ambiguous or incomplete entries are flagged for review instead of selecting an arbitrary poster. Set the correct Type and Year in Notion to make them eligible for automatic lookup. Successful results persist in the public feed. Existing source links, watch status, and availability are not modified by artwork lookup.
 
-The job has bounded network timeouts, retries for Notion throttling/server errors, a lookup budget, and automated ordering/artwork tests. The schedule runs at an offset from the hour, although GitHub's hosted cron is best-effort and can be delayed. The browser shows the timestamp of the last published successful poll (updated at least hourly or when data changes), and warns when it is stale. Use **Force sync** to open the workflow and run it manually. **Refresh** reloads the published snapshot only.
+The job has bounded network timeouts, retries for Notion throttling/server errors, a lookup budget, and automated ordering/artwork tests. The schedule runs at an offset from the hour, although GitHub's hosted cron is best-effort and can be delayed. The browser shows the timestamp of the last published successful poll (updated at least hourly or when data changes), and warns when it is stale. Use **Force sync** to open the workflow and run it manually. **Refresh** checks the published snapshots only, using the newest valid copy.
 
 When posters cannot be matched or a remote image fails, a placeholder remains. The workflow reports poster coverage in its logs. To resolve an ambiguous legacy record, update its Type/Year or verified TMDB ID in Notion; do not edit the public feed by hand.
