@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "syncedAt": "2026-12-19T14:52:41.634Z",
-  "lastCheckedAt": "2026-12-19T14:52:41.634Z",
+  "syncedAt": "2026-12-19T15:03:06.610Z",
+  "lastCheckedAt": "2026-12-19T15:03:06.611Z",
   "titles": [
     {
       "id": "notion:43b62c75-e5b2-8140-b25b-c1f850282495",
@@ -251,7 +251,9 @@
           "access_type": "flatrate"
         }
       ],
-      "poster": null,
+      "poster": "https://www.flickeringmyth.com/wp-content/uploads/2026/04/en_gb_legends_main_main_key_art_vertical_27x40_rgb_predate_1.jpg",
+      "posterSource": "Netflix key art via Flickering Myth",
+      "posterSourceUrl": "https://www.flickeringmyth.com/go-undercover-with-the-trailer-for-netflix-crime-thriller-series-legends/",
       "posterStatus": "needs_review",
       "addedAt": "2026-11-24T03:50:00.000Z"
     },
@@ -277,7 +279,9 @@
           "access_type": "flatrate"
         }
       ],
-      "poster": null,
+      "poster": "https://m.media-amazon.com/images/M/MV5BOTAxMjE5ZjMtZWUwZi00NTJjLWFmODMtNjg1M2QyZjU2M2Q5XkEyXkFqcGc%40._V1_.jpg",
+      "posterSource": "IMDb (Succubus 2024, suggested by the original note)",
+      "posterSourceUrl": "https://www.imdb.com/title/tt13358878/",
       "posterStatus": "needs_review",
       "addedAt": "2026-11-24T03:50:00.000Z"
     },
@@ -410,7 +414,9 @@
           "access_type": "flatrate"
         }
       ],
-      "poster": null,
+      "poster": "https://cdng.europosters.eu/pod_public/1300/286200.jpg",
+      "posterSource": "Europosters (motion picture trilogy, representative franchise artwork)",
+      "posterSourceUrl": "https://www.europosters.de/poster/the-lord-of-the-rings-trilogy-v199848",
       "posterStatus": "needs_review",
       "addedAt": "2026-11-24T03:50:00.000Z"
     },
@@ -1102,7 +1108,9 @@
           "access_type": "flatrate"
         }
       ],
-      "poster": null,
+      "poster": "https://wwwimage-us.pplusstatic.com/base/files/seo/startrek_thematic_social_1200x627_1.jpg",
+      "posterSource": "Paramount+ (representative franchise artwork)",
+      "posterSourceUrl": "https://www.paramountplus.com/collections/star-trek/",
       "posterStatus": "needs_review",
       "addedAt": "2026-11-24T03:50:00.000Z"
     },
