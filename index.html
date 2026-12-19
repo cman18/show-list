@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#111416" />
-    <meta name="description" content="Show List watchlist with verified US streaming options and release sorting." />
+    <meta name="description" content="Show List watchlist with verified US streaming options and newest additions first." />
     <link rel="icon" href="/show-list/favicon.svg" type="image/svg+xml" />
     <title>Show List — Your next good watch</title>
     <style>
@@ -37,10 +37,10 @@
   </head>
   <body>
     <div id="root"></div>
-    <script src="/show-list/sheets-sync.js"></script>
+    <script src="/show-list/sheets-sync.js?v=2026.12.19.1"></script>
     <script>
       (() => {
-        const fallbackVersion = "2026.11.23.3";
+        const fallbackVersion = "2026.12.19.1";
         const mount = () => {
           const header = document.querySelector(".topbar");
           if (!header || document.getElementById("version-tracker")) return Boolean(header);

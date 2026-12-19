@@ -2,7 +2,10 @@
   "use strict";
 
   const CACHE_KEY = "showlist.lastKnownGood.v3";
-  const FEED_URL = new URL("/show-list/watchlist.json", window.location.origin);
+  // GitHub Pages does not rebuild when the Actions GITHUB_TOKEN pushes its branch.
+  // The public branch is authoritative; the deployed Pages copy is an offline fallback.
+  const FEED_URL = "https://raw.githubusercontent.com/cman18/show-list/gh-pages/watchlist.json";
+  const PAGES_FEED_URL = new URL("/show-list/watchlist.json", window.location.origin);
   const FORCE_SYNC_URL = "https://github.com/cman18/show-list/actions/workflows/notion-watchlist-sync.yml";
 
   function getSnapshot() {
@@ -83,15 +86,26 @@
     }
   }
 
+  async function loadFeed(base) {
+    const url = new URL(base);
+    url.searchParams.set("_", String(Date.now()));
+    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error("Snapshot fetch failed.");
+    const payload = await response.json();
+    if (!payload || payload.ok !== true || !Array.isArray(payload.titles) || !payload.titles.length) throw new Error("Invalid or empty Notion snapshot.");
+    return payload;
+  }
+
   async function syncNow() {
     try {
-      const url = new URL(FEED_URL);
-      url.searchParams.set("_", String(Date.now()));
-      const response = await fetch(url, { cache: "no-store" });
-      if (!response.ok) throw new Error("Snapshot fetch failed.");
-      const payload = await response.json();
-      if (!payload || payload.ok !== true || !Array.isArray(payload.titles) || !payload.titles.length) {
-        throw new Error("Invalid or empty Notion snapshot.");
+      let payload;
+      try { payload = await loadFeed(FEED_URL); }
+      catch {
+        payload = await loadFeed(PAGES_FEED_URL);
+        const cached = cachedState();
+        if (cached && Date.parse(cached.lastCheckedAt || cached.syncedAt || "") > Date.parse(payload.lastCheckedAt || payload.syncedAt || "")) {
+          throw new Error("Deployed snapshot is older than saved branch data.");
+        }
       }
 
       const titles = normalizeTitles(payload.titles);
@@ -147,7 +161,7 @@
       const credits = document.createElement("p");
       credits.id = "poster-credits";
       credits.className = "fine-print";
-      credits.innerHTML = 'Artwork and metadata: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a> and <a href="https://www.tvmaze.com/" target="_blank" rel="noopener">TVmaze</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.';
+      credits.innerHTML = 'Additional TV artwork and metadata: <a href="https://www.tvmaze.com/" target="_blank" rel="noopener">TVmaze</a>.';
       main.appendChild(credits);
     }
     const results = document.querySelector(".results-line");
