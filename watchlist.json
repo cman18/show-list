@@ -1,8 +1,39 @@
 {
   "ok": true,
-  "syncedAt": "2026-12-19T15:03:06.610Z",
-  "lastCheckedAt": "2026-12-27T21:32:20.279Z",
+  "syncedAt": "2026-12-28T01:34:58.575Z",
+  "lastCheckedAt": "2026-12-28T01:34:58.575Z",
   "titles": [
+    {
+      "id": "notion:18184d89-c31f-49dc-aee5-238f4ae4c3ef",
+      "title": "Crime in Progress",
+      "type": "Series",
+      "year": 2026,
+      "serviceHint": "Hulu",
+      "status": "Want to Watch",
+      "notes": "Season 1; 10 episodes.",
+      "availability": "available",
+      "matchStatus": "matched",
+      "checkedAt": "2026-12-27",
+      "sourceUrl": "https://www.aetv.com/shows/crime-in-progress",
+      "firstReleaseDate": "",
+      "nextReleaseDate": "",
+      "lastReleaseDate": "",
+      "providers": [
+        {
+          "provider_id": 0,
+          "provider_name": "Hulu",
+          "access_type": "flatrate"
+        }
+      ],
+      "poster": "https://static.tvmaze.com/uploads/images/original_untouched/622/1557165.jpg",
+      "posterSource": "TVmaze",
+      "posterSourceUrl": "https://www.tvmaze.com/shows/88994/crime-in-progress",
+      "posterStatus": "available",
+      "genres": [
+        "Crime"
+      ],
+      "addedAt": "2026-12-27T23:10:00.000Z"
+    },
     {
       "id": "notion:43b62c75-e5b2-8140-b25b-c1f850282495",
       "title": "Altered Carbon",
